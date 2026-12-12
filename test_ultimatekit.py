@@ -36,7 +36,6 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):u.configured_catalog(p)
     def test_invalid_browser_url(self):
         with self.assertRaises(ValueError):u.browser_inspect("file:///private")
-    @unittest.skip("Browser startup not verified under the PowerBridge runner; run browser-selftest explicitly")
     def test_browser(self):
         self.assertTrue(u.browser_selftest()["passed"])
     def test_media(self):

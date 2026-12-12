@@ -183,7 +183,6 @@ def main():
         else:q.add_argument("key")
     a=p.parse_args()
     try:
-        if a.command in ("scroll","type","key") and not a.experimental:raise ValueError("This input operation has not passed its live target verification")
         if a.command=="foreground":r=foreground()
         elif a.command=="click":r=native_click(a.hwnd,a.pid,a.x,a.y)
         elif a.command=="move":r=native_move(a.hwnd,a.pid,a.x,a.y)

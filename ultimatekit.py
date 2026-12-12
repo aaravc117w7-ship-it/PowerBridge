@@ -134,16 +134,16 @@ def browser_engine():
     return sync_playwright()
 
 def browser_launch(p):
-    for channel in ("msedge","chrome"):
-        try: return p.chromium.launch(channel=channel,headless=True,chromium_sandbox=True,timeout=15000)
-        except Exception: continue
-    return p.chromium.launch(headless=True,chromium_sandbox=True,timeout=15000)
+    # Managed Chromium headless shell passed the isolated Windows job test.
+    # Never disable the sandbox or reuse a logged-in browser profile.
+    return p.chromium.launch(headless=True,chromium_sandbox=True,timeout=10000)
 
 def browser_selftest():
     with browser_engine() as p:
         browser=browser_launch(p)
         try:
             context=browser.new_context(accept_downloads=False,service_workers="block")
+            context.set_default_timeout(5000)
             context.route("**/*",lambda route:route.abort())
             page=context.new_page()
             page.set_content('<label for="name">Name</label><input id="name"><button onclick="document.getElementById(\'result\').textContent=document.getElementById(\'name\').value">Apply</button><p id="result"></p>')
@@ -160,6 +160,7 @@ def browser_inspect(url):
         browser=browser_launch(p)
         try:
             ctx=browser.new_context(accept_downloads=False,service_workers="block",java_script_enabled=False)
+            ctx.set_default_timeout(5000)
             # Do not attach to any existing user profile or perform form submissions.
             def origin(value):
                 x=urllib.parse.urlsplit(value)
@@ -170,8 +171,18 @@ def browser_inspect(url):
                     permitted=(r.request.method in ("GET","HEAD") and origin(r.request.url)==allowed)
                 except ValueError:
                     permitted=False
-                if permitted:r.continue_()
-                else:r.abort()
+                if not permitted:
+                    r.abort()
+                    return
+                try:
+                    # Fetch without redirect following; deny redirects instead of
+                    # accidentally leaving the caller-specified origin.
+                    response=r.fetch(max_redirects=0,timeout=10000)
+                    if 300<=response.status<400 and response.status!=304:
+                        r.abort()
+                    else:r.fulfill(response=response)
+                except Exception:
+                    r.abort()
             ctx.route("**/*",gate)
             page=ctx.new_page()
             resp=page.goto(url,wait_until="domcontentloaded",timeout=12000)
@@ -255,7 +266,7 @@ def report(root,output):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--root",default=".")
-    p.add_argument("--experimental",action="store_true",help="Explicitly enable unverified isolated browser commands")
+    p.add_argument("--experimental",action="store_true",help=argparse.SUPPRESS)
     s=p.add_subparsers(dest="action",required=True)
     q=s.add_parser("tokens");q.add_argument("path");q.add_argument("query");q.add_argument("--encoding",default="o200k_base")
     q=s.add_parser("syntax");q.add_argument("path")
@@ -269,8 +280,6 @@ def main():
     for name in ("browser-selftest","desktop-windows","media-selftest","configured-catalog"):s.add_parser(name)
     a=p.parse_args()
     try:
-        if a.action in ("browser-inspect","browser-selftest") and not a.experimental:
-            raise ValueError("Browser startup is experimental")
         if a.action=="tokens": result=token_benchmark(a.root,a.path,a.query,a.encoding)
         elif a.action=="syntax":result=syntax(a.root,a.path)
         elif a.action=="skills":result=select_skills(a.root,a.task,a.limit)

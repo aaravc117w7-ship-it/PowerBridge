@@ -4,32 +4,7 @@
 
 ### Tested extension pack
 
-See [EXTENSIONS.md](EXTENSIONS.md) for setup, commands and limitations. Adds Tree-sitter Python syntax diagnostics, tokenizer-based retrieval measurements, local model catalog discovery, advisory model/skill ranking, Windows MCP snapshots and screenshots, a verified native desktop click fallback, FFmpeg vertical video rendering and a searchable diagnostics report. Optional dependencies are pinned in requirements-extensions.txt. Screenshots are saved locally; browser startup, typing, keyboard navigation and scrolling are still experimental. No autonomous background agent or model inference is included.
-
-
-The latest development release extends the original private Windows MCP bridge with optional local Python toolkits. The original remote execution service, private tunnel setup and authentication remain unchanged.
-
-- [Developer toolkit](DEVKIT.md): bounded source reads, exact hash-guarded edits, repository search, Python symbol indexing and skill metadata discovery.
-- [Platform toolkit](PLATFORM3.md): capability checks, advisory task routing, explicitly scoped local memory, fixed checkpointed diagnostics, gateway reachability checks and a static HTML status report.
-- Performance toolkit: file-hash snapshots, incremental change reports, compact Git diff statistics and search timing/output-byte measurements.
-
-The additions are invoked through existing authorized PowerShell or Python execution tools; they are not additional native MCP tools. They do not bypass ChatGPT or provider usage limits. Measured output bytes are not model token counts.
-
-This is a preview, not the finished Ultimate Edition. Browser and interactive desktop control, model delegation, autonomous workflows and provider-based media generation are not implemented in this release.
-
-From the extracted repository, using Python 3.11 or newer:
-
-    python devkit.py --root . inventory --limit 20
-    python platform3.py --root . capabilities
-    python perfkit.py --root . benchmark "PowerBridge"
-    python -B -m unittest test_devkit test_platform3 test_perfkit -v
-
-Use only on explicitly authorized project directories. Never send credentials, tunnel settings, private memory databases or sensitive command output into chat. Existing safeguards are not a filesystem sandbox.
-
-
-Run PowerShell commands and Python scripts on your Windows PC from a compatible MCP client. PowerBridge is a small, authenticated Windows service that returns stdout, stderr and exit codes. It supports persistent working directories, paged output, timeouts and a local emergency stop.
-
-PowerBridge runs commands with your Windows account's permissions. Anyone who can invoke the execution tools can access files, modify settings and run other programs as that account. Use a private connection under your control. The service listens only on loopback. Do not expose or forward its port to the public internet.
+See [EXTENSIONS.md](EXTENSIONS.md) for setup, commands and limits. The managed Chromium sandboxed browser and isolated action sequences, foreground-targeted native Windows input, direct window-image relay through the tool adapter, local model discovery and one-shot delegation protocol, Tree-sitter diagnostics, tokenizer measurements, FFmpeg rendering and local report have been verified in controlled tests. Live model inference requires separate cost and prompt authorization. No autonomous agent, authenticated browser submission workflow, or native MCP image tool is included.
 
 ## 1. Install PowerBridge on Windows
 

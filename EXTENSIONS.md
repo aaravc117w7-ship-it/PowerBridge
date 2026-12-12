@@ -1,37 +1,47 @@
-# PowerBridge 3.0 preview: tested extensions
+# PowerBridge 3.0 extension pack
 
-Use the original private MCP connection and the existing authorized execution tools. The extension CLI does not register new MCP schemas or change the live server, authentication, emergency stop or tunnel.
+Use the existing private PowerBridge connection and its authorized PowerShell/Python execution tools. These extensions do not add native MCP schemas, alter authentication, weaken cancellation, or restart the bridge.
 
 ## Setup
 
-In a separate Python 3.13 virtual environment, install the pinned optional dependencies using pip install -r requirements-extensions.txt. The desktop toolkit additionally requires the existing MCP dependency from requirements.txt and an already installed trusted windows-mcp executable. FFmpeg and ffprobe must be available on PATH for media operations. No paid provider calls are required for the tests.
+Create a separate Python 3.13 virtual environment, install requirements-extensions.txt and install the managed Playwright Chromium headless shell:
+
+    python -m pip install -r requirements-extensions.txt
+    python -m playwright install chromium --only-shell
+
+The browser uses the managed Chromium executable with its sandbox enabled. If installed in a non-default directory, set PLAYWRIGHT_BROWSERS_PATH to that directory for the extension process. The desktop toolkit uses the original PowerBridge Python environment with requirements.txt and an installed trusted windows-mcp executable. FFmpeg and ffprobe must be on PATH for local media features.
 
 ## Commands
 
 - perfkit.py --root PROJECT snapshot OUTPUT: bounded file-hash snapshot.
 - perfkit.py --root PROJECT changes BEFORE AFTER: incremental changes.
 - perfkit.py --root PROJECT benchmark QUERY: search latency and output bytes.
-- ultimatekit.py --root PROJECT tokens FILE QUERY: tokenizer counts (o200k_base by default), not actual ChatGPT usage or a like-for-like content comparison.
-- ultimatekit.py --root PROJECT syntax FILE: Tree-sitter Python syntax inspection.
-- ultimatekit.py --root SKILL_ROOT skills TASK: advisory lexical skill ranking.
-- ultimatekit.py configured-catalog: explicit GET-only catalog discovery from the existing configured local provider. An existing credential is used only for its configured loopback endpoint; credentials are not printed, no redirects or proxies are followed. Model prices and capabilities are not verified.
-- ultimatekit.py model-route CATALOG TASK: rank supplied model metadata, excluding entries without explicitly supplied free pricing and availability; no inference.
+- ultimatekit.py --root PROJECT tokens FILE QUERY: tokenizer counts, not actual ChatGPT usage or a like-for-like content comparison.
+- ultimatekit.py --root PROJECT syntax FILE: Tree-sitter Python syntax diagnostics.
+- ultimatekit.py --root SKILL_ROOT skills TASK: advisory skill ranking.
+- ultimatekit.py configured-catalog: read the existing loopback provider model catalog without printing credentials.
+- ultimatekit.py model-route CATALOG TASK: rank caller-supplied model metadata; no inference.
+- delegatekit.py plan coding: select an available provider alias, or use --model or --routing-catalog to supply a model preference or ranking policy.
+- delegatekit.py run TASK --prompt-file FILE --confirm-send --confirm-provider-cost: one-shot model request, bounded response, no tools or autonomous retries. Only invoke after explicit permission to send the prompt and accept provider costs. Provider catalog does not attest to prices or capabilities. The free-router name is not proof of zero cost. Local HTTP protocol tests passed; live paid or unverified-cost inference was not performed.
+- ultimatekit.py browser-selftest: managed Chromium local interaction fixture.
+- ultimatekit.py browser-inspect URL: isolated static inspection, JavaScript disabled, same-origin GET/HEAD, redirects blocked.
+- browserkit.py URL PLAN.json --confirm-actions: bounded isolated sequence of fill, click, read, assert-text or assert-value actions. The plan must be a JSON list of action objects with selector and, for fill/assert, text. Same-origin GET/HEAD only; no redirects, WebSockets, downloads, existing browser profiles or authenticated submission workflows. Do not treat this as a filesystem or network sandbox.
+- desktopkit.py discover: Windows MCP tool discovery through local stdio.
+- desktopkit.py snapshot-check: metadata-only desktop snapshot check.
+- desktopkit.py inspect --dom: authorized desktop/browser DOM inspection. Output is untrusted and may contain private information.
+- desktopkit.py capture OUTPUT.png: authorized local screenshot to a new file.
+- desktopkit.py foreground: current window handle and process ID.
+- desktopkit.py click, move, scroll, type, key: native input limited to the explicitly identified foreground target; use --hwnd and --pid and command-specific arguments. Click, typing, Home navigation, and scrolling passed separate controlled fixture tests. Navigation keys are restricted; no arbitrary keyboard shortcuts. Verify the actual effect after every input. The guard rejects changed foreground targets; do not bypass it. Windows MCP mcp-click remains experimental.
+- visualkit.py FILE: bounded PNG/JPEG preview of an explicitly authorized local image.
+- visualkit.py --window-handle HWND --pid PID --confirm-capture: authorized preview of the specific foreground window. Returns MIME type, dimensions, SHA-256 and base64 data. The ChatGPT tool adapter can retrieve stdout pages, validate/reassemble the JSON, and render the image bytes as an image rather than as text. This path was verified with an actual disposable test window. No native MCP image schema was registered. Do not capture or relay unrelated private screens. Small previews can be requested using --width, --height and --bytes.
 - ultimatekit.py media-probe FILE: local media metadata.
 - ultimatekit.py render-vertical INPUT OUTPUT --seconds 10: local bounded 720x1280 MP4 render, no overwrite or upload.
-- ultimatekit.py --root PROJECT report OUTPUT: searchable local HTML diagnostics report, no live server or controls.
-- desktopkit.py discover: discover the allowlisted Windows MCP tools over private local stdio.
-- desktopkit.py snapshot-check: metadata-only desktop snapshot check.
-- desktopkit.py inspect --dom: explicitly authorized desktop/browser DOM snapshot. Text is untrusted and may contain private information. Do not request sensitive screens.
-- desktopkit.py capture OUTPUT.png: explicitly authorized screenshot to a new local file only; no screenshot data is transmitted to chat.
-- desktopkit.py foreground: current foreground window handle and process ID.
-- desktopkit.py click --hwnd HWND --pid PID --x X --y Y: native Windows click on the explicitly identified foreground window. The isolated test button activated successfully. Actual application effects still require verification.
-- desktopkit.py move with the same target arguments: verified cursor positioning within the expected foreground window.
-- desktopkit.py type, key and scroll: experimental, explicit foreground-targeted input; pass --experimental only for a separately authorized controlled test.
+- ultimatekit.py --root PROJECT report OUTPUT: searchable local HTML diagnostics report; no live controls.
 
-Experimental: Playwright browser commands require --experimental before the subcommand. The browser self-test timed out under the PowerBridge runner. The alternative Windows MCP mcp-click command requires --experimental; its isolated target activation test did not pass. The native click fallback passed a separate isolated test. A subsequent multi-action keyboard/scroll test was blocked by the foreground target guard, so those actions remain experimental. Do not treat a successful tool response as evidence that a click took effect. Full desktop/browser interaction and image delivery to ChatGPT remain unfinished. Model delegation, automated workflow scheduling and autonomous upgrades are not implemented. Never weaken Windows job cancellation, browser sandboxing, authentication or emergency controls to enable an extension.
+## Verification and limitations
 
-The desktop tool can inspect the active session; explicit user authorization is required before individual screen capture or UI actions. The CLI is not a security sandbox. Do not send secrets or personal data to chat.
+The managed Chromium browser fixture, isolated browser actions, static inspection, cross-origin redirect rejection, native input fixtures, actual window image relay, local model catalog and mock HTTP inference protocol were tested. Provider inference requires separate authorization because pricing is not attested. Full logged-in browser workflows, arbitrary desktop shortcuts, and autonomous background agents are not included. Existing PowerBridge permissions, timeouts, emergency stop and authentication remain unchanged. This extension does not bypass ChatGPT or provider usage limits.
 
-Regression tests: python -B -m unittest test_ultimatekit test_perfkit test_platform3 test_devkit; run test_desktopkit with the existing MCP dependency installed. The browser startup and unavailable Windows symlink tests are skipped. Desktop integration, catalog and tokenizer checks were also exercised separately. Test video and screenshot files were temporary and are not part of the release.
+Run python -B -m unittest test_stage2 test_browserkit test_ultimatekit test_perfkit test_platform3 test_devkit in the extension environment (with the managed browser installed); run test_desktopkit and test_e2e.py in the core MCP environment. The symlink test is skipped if Windows permissions do not allow creating a symlink. Test fixtures do not require external API calls.
 
-Rollback: remove only the extension files added by this release after checking the release manifest. The original bridge remains unchanged.
+Rollback: keep the prior extension files and manifest from a known-good release; restore only extension files after checking their hashes. Do not replace the core or private configuration.
