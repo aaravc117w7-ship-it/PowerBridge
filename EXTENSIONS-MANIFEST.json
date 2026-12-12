@@ -1,0 +1,12 @@
+{
+  "release": "3.0-preview-extensions",
+  "hash_algorithm": "SHA256 of LF-normalized file bytes",
+  "files": {
+    "ultimatekit.py": "cb7d6b35cd660c1914f6914a18855d0414db8f5ea0b8ccb75243bfa48336ff38",
+    "test_ultimatekit.py": "51e2109206b1fde2f1a4862b247ffccc3214725454da722612edeaa4bd7481d1",
+    "desktopkit.py": "257a99347ba47b8a013a93bcf4a72f633a0dedfa0cfac3744b2c2afbf89f2d8a",
+    "test_desktopkit.py": "08cd392bcd150a3cc22c5e23913687f9befe20c300ac543f51495c8879be1de8",
+    "requirements-extensions.txt": "9f12c97ac24867bb56265bac2ddcab4f55864a5a9832e39c2f451cf59b27ab9a",
+    "EXTENSIONS.md": "be5ec143fa1eea619a93d7a9f8538850bc63718f059f63d999bd6a3b874bb5bb"
+  }
+}

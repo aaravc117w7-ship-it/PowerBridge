@@ -2,6 +2,11 @@
 
 ## PowerBridge 3.0 preview
 
+### Tested extension pack
+
+See [EXTENSIONS.md](EXTENSIONS.md) for setup, commands and limitations. Adds Tree-sitter Python syntax diagnostics, tokenizer-based retrieval measurements, local model catalog discovery, advisory model/skill ranking, Windows MCP snapshots and screenshots, a verified native desktop click fallback, FFmpeg vertical video rendering and a searchable diagnostics report. Optional dependencies are pinned in requirements-extensions.txt. Screenshots are saved locally; browser startup, typing, keyboard navigation and scrolling are still experimental. No autonomous background agent or model inference is included.
+
+
 The latest development release extends the original private Windows MCP bridge with optional local Python toolkits. The original remote execution service, private tunnel setup and authentication remain unchanged.
 
 - [Developer toolkit](DEVKIT.md): bounded source reads, exact hash-guarded edits, repository search, Python symbol indexing and skill metadata discovery.

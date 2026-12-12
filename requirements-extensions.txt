@@ -1,0 +1,5 @@
+playwright==1.66.0
+tiktoken==0.14.0
+pillow==13.0.0
+tree-sitter==0.27.0
+tree-sitter-python==0.25.0
