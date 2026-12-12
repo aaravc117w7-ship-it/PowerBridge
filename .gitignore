@@ -1,0 +1,10 @@
+.powerbridge/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+*.key
+*.dpapi
+*.sqlite3*
+.env
+.env.*
