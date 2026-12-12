@@ -4,19 +4,23 @@ Run PowerShell commands and Python scripts on your Windows PC from a compatible 
 
 PowerBridge runs commands with your Windows account's permissions. Anyone who can invoke the execution tools can access files, modify settings and run other programs as that account. Use a private connection under your control. The service listens only on loopback. Do not expose or forward its port to the public internet.
 
-## Start locally
+## 1. Install PowerBridge on Windows
 
-You need Windows on x64 or ARM64, Python 3.11 or newer on PATH, and a regular PowerShell window. Run these commands from the repository folder.
+1. [Download PowerBridge v0.1.0](https://github.com/aaravc117w7-ship-it/PowerBridge/archive/refs/tags/v0.1.0.zip) and extract the ZIP, or clone this repository with Git.
+2. Install Python 3.11 or newer and make it available on PATH. PowerBridge supports x64 and ARM64 Windows.
+3. Open PowerShell as your regular Windows user, change to the extracted repository folder, and run:
 
-```powershell
-.\PowerBridge.ps1 install
-.\PowerBridge.ps1 start
-.\PowerBridge.ps1 status
-```
+   ```powershell
+   .\PowerBridge.ps1 install
+   .\PowerBridge.ps1 start
+   .\PowerBridge.ps1 status
+   ```
+
+   Continue when status shows `PowerBridge ready`.
 
 The installer creates a Python environment, a local database and random credentials under `.powerbridge`. It restricts access to the state directory to the current Windows user and SYSTEM. Run `enable-startup` if you want the service started at Windows sign-in. The outbound tunnel runs separately.
 
-## Use with regular ChatGPT
+## 2. Create and connect your private ChatGPT plugin
 
 Each user needs their own private [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels). Your ChatGPT account or workspace must allow custom MCP plugins, and your OpenAI Platform organization must allow you to create and use a tunnel.
 
@@ -29,9 +33,18 @@ Each user needs their own private [OpenAI Secure MCP Tunnel](https://developers.
    ```
 
 4. Open [ChatGPT Plugins](https://chatgpt.com/plugins) in your browser. Select **Add → Add custom MCP server**, choose **Tunnel**, and enter your tunnel ID. Select **No authentication** for upstream OAuth in this dialog. OpenAI checks access to the private tunnel, and the tunnel client independently authenticates to the loopback service with a local credential. Review the risk notice, create the plugin privately, then select **Connect PowerBridge** if shown. [OpenAI's custom MCP setup guide](https://developers.openai.com/api/docs/guides/custom-mcp-server)
-5. In a regular ChatGPT web conversation, type `@`, select **PowerBridge** from the picker, and ask it to run `Get-Date` and retrieve the result. A successful test shows your PC's date and time and exit code `0`.
 
-PowerBridge itself has no per-command approval prompt. ChatGPT can ask for confirmation because the execution tools can change the PC. Keep the computer awake and both processes running. Native desktop and iPad behavior may vary with account and workspace features. This project has been tested end to end in a regular ChatGPT web conversation.
+## 3. Use PowerBridge after connecting it
+
+1. Open a regular ChatGPT web conversation.
+2. Type `@` and select **PowerBridge** from the picker.
+3. Send a first test such as:
+
+   > Run `Get-Date` on my Windows PC and show the command output and exit code.
+
+4. Check for your PC's date and time and exit code `0`. Then describe the work you want in plain language. For example, ask PowerBridge to run a Python script in a specific project folder and summarize any errors.
+
+PowerBridge itself has no per-command approval prompt. ChatGPT can ask for confirmation because the execution tools can change the PC. Keep the computer awake and both processes running. After a reboot, run `.\PowerBridge.ps1 start` and `.\PowerBridge.ps1 tunnel-run` with your saved configuration. Native desktop and iPad behavior may vary with account and workspace features. This project has been tested end to end in a regular ChatGPT web conversation.
 
 ### Local MCP clients
 
